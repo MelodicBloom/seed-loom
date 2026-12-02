@@ -1,0 +1,30 @@
+{
+  "event_id": "evt_c4f4b3d62fbdd93b",
+  "schema_version": "v1",
+  "event_type": "asset.discovered",
+  "occurred_at": "2026-12-02T00:42:50.111481Z",
+  "asset": {
+    "provider": "github",
+    "owner": "qt314wink",
+    "repo": "neobrutalism-lab",
+    "commit_sha": "2026-10-26T20:27:52Z",
+    "ref": "main"
+  },
+  "actor": {
+    "type": "workflow",
+    "id": "collect_repo_provenance"
+  },
+  "confidence": "supported",
+  "claims": {
+    "github_repo_id": 1330970537,
+    "github_node_id": "R_kgDOT1T_qQ",
+    "language": "TypeScript",
+    "archived": false,
+    "private": false,
+    "fork": false,
+    "description": "Neobrutalist design-system lab: semantic tokens, hard-offset components, WebGL1/GLSL type-field and Storybook isolates; browser-local specimen CMS.",
+    "pushed_at": "2026-10-26T20:27:52Z",
+    "created_at": "2026-08-11T13:41:38Z",
+    "open_issues_count": 2
+  }
+}
