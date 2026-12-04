@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import re
 from pathlib import Path
 
@@ -55,6 +56,7 @@ def field_meaning(path):
     units='none; string, boolean, enum, or metadata'
     for suffix,unit in [('Micrometers','micrometers'),('Seconds','seconds'),('MPerN','meters per newton'),('NPerM','newtons per meter'),('NsPerM','newton seconds per meter'),('Mps2','meters per second squared'),('Mps','meters per second'),('Mm','millimeters'),('Nm','nanometers'),('Px','CSS pixels unless texture/image resolution'),('Rad','radians'),('Deg','degrees'),('Ms','milliseconds'),('Kg','kilograms'),('KiB','1024 bytes'),('MiB','1048576 bytes'),('Hz','hertz'),('DbfsMax','dBFS peak ceiling'),('PercentCases','percent'),('Ch','approximate character width'),('M','meters')]:
         if end.endswith(suffix): units=unit; break
+    if end == 'metersPerMm': units='meters per millimeter'
     if end in ['normalScaleXY','flatteningZ','openAreaRatio','fuzzCoverageRatio','maxDpr','exposure','canvasAspectRatio','bodyLineHeight','labelLineHeight','opacity','runtimeGain','safeInsetRatio']:
         units='dimensionless factor'
     if end in ['fiberDiameterMicrometers']:units='micrometers'
@@ -154,8 +156,7 @@ def compile_outputs(data, core, standalone=False):
     for path,value in leaf_rows(data):
         if path not in fields:
             unit,consumer=field_meaning(path)
-            if type(value) in [int,float] and unit.startswith('none;'):unit='dimensionless scalar or count; semantic meaning is the named owning field'
-            fields[path]={'field':path,'type':type(value).__name__,'units':unit,'valueAuthority':'API/standards constraint where cited; otherwise design-selected or status metadata','consumer':consumer,'selectedExamples':[],'allSelectedValues':[]}
+            fields[path]={'field':path,'type':None,'units':unit,'valueAuthority':'API/standards constraint where cited; otherwise design-selected or status metadata','consumer':consumer,'selectedExamples':[],'allSelectedValues':[]}
         fields[path]['allSelectedValues'].append(value)
         if value not in fields[path]['selectedExamples'] and len(fields[path]['selectedExamples'])<4: fields[path]['selectedExamples'].append(value)
     mats=[material_options(s) for s in data['surfaces']]
@@ -167,6 +168,10 @@ def compile_outputs(data, core, standalone=False):
     css.append('}')
     for field in fields.values():
         values=field.pop('allSelectedValues')
+        observed_types={type(value) for value in values}
+        field['type']=' | '.join(sorted(t.__name__ for t in observed_types))
+        if observed_types & {int,float} and field['units'].startswith('none;'):
+            field['units']='dimensionless scalar or count; semantic meaning is the named owning field'
         field['occurrenceCount']=len(values)
         field['orderedValuesSha256']=hashlib.sha256(dump(values).encode()).hexdigest()
     trace={'version':data['global']['version'],'integration':data['integration'],'nodes':nodes,'coreSourceBindings':core_rows,'feedbackLoop':'intent -> registry -> resolved prompt/adapter -> runtime or planned consumer -> test -> evidence -> experiment/reviewer -> versioned correction','statusBoundary':'Contract completeness is not runtime completeness or visual acceptance.'}
@@ -185,7 +190,7 @@ def main():
     parser=argparse.ArgumentParser(); mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--check',action='store_true');mode.add_argument('--prompt');mode.add_argument('--export-directory',type=Path)
     args=parser.parse_args()
-    data=json.loads(SOURCE.read_text()); core=json.loads(CORE.read_text()); out=compile_outputs(data,core,standalone=bool(args.prompt or args.export_directory))
+    data=json.loads(SOURCE.read_text(encoding='utf-8')); core=json.loads(CORE.read_text(encoding='utf-8')); out=compile_outputs(data,core,standalone=bool(args.prompt or args.export_directory))
     if args.prompt:
         ident=args.prompt.upper();ident=ident if ident.startswith('P-') else 'P-'+ident
         row=next((r for r in json.loads(out[BASE/'generated/prompt-index.json']) if r['promptId']==ident),None)
@@ -196,16 +201,18 @@ def main():
         export=args.export_directory.resolve()
         if export==BASE or BASE in export.parents:parser.error('Export outside the canonical workshop directory')
         for path,content in out.items():
-            dest=export/path.relative_to(BASE/'generated');dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(content)
+            dest=export/path.relative_to(BASE/'generated');dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(content,encoding='utf-8')
         print(f'Exported {len(out)} standalone documents.');return 0
     stale=[]
     for path,content in out.items():
         if args.check:
-            if not path.is_file() or path.read_text()!=content:stale.append(str(path.relative_to(ROOT)))
-        else:path.parent.mkdir(parents=True,exist_ok=True);path.write_text(content)
+            if not path.is_file() or path.read_text(encoding='utf-8')!=content:stale.append(str(path.relative_to(ROOT)))
+        else:path.parent.mkdir(parents=True,exist_ok=True);path.write_text(content,encoding='utf-8')
     expected={p.relative_to(BASE/'generated').as_posix() for p in out}; actual={p.relative_to(BASE/'generated').as_posix() for p in (BASE/'generated').rglob('*') if p.is_file()}
     if args.check and actual!=expected:stale.append('unexpected or absent generated file set')
     if stale:print('FAIL stale workshop outputs: '+', '.join(stale));return 1
     print(('Checked' if args.check else 'Generated')+f' {len(out)} workshop outputs; {sum(1 for _ in records(data))} indexed prompts.');return 0
 
-if __name__=='__main__': raise SystemExit(main())
+if __name__=='__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    raise SystemExit(main())

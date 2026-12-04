@@ -2785,13 +2785,13 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     },
     "semantics": {
       "element": "p role=status",
-      "type": "button",
+      "type": "status",
       "label": "Preview only",
       "action": "display actual operation status",
       "targetId": "preview-status",
       "keyboard": [],
-      "tapAlternative": "same labeled control",
-      "focusRestoration": "return to invoker after dismissal",
+      "tapAlternative": "not applicable; status message is not interactive",
+      "focusRestoration": "preserve focus on the form control",
       "liveRegion": "polite status only",
       "selectionAttribute": "none"
     },
@@ -2803,7 +2803,10 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
         "not-applicable"
       ],
       "operation": [
-        "idle"
+        "idle",
+        "loading",
+        "success",
+        "error"
       ],
       "disabled": false,
       "initial": {
@@ -2816,7 +2819,7 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
       "loadingCopy": "Checking your preview…",
       "successCopy": "Preview complete. Nothing sent.",
       "errorCopy": "Check the form fields.",
-      "disabledRule": "native disabled for unavailable actions; reason in adjacent text"
+      "disabledRule": "not applicable; this status text does not perform an action"
     },
     "motion": {
       "pressTravelPx": 1.5,
@@ -2853,7 +2856,7 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     "intent": "Make the next action legible while material construction reinforces its state.",
     "acceptance": [
       "Label and purpose remain clear with decoration removed.",
-      "Keyboard and tap complete the same action.",
+      "Operation feedback is visible and announced without moving focus.",
       "State is not communicated by material or color alone.",
       "No layout shift from moving decoration."
     ],

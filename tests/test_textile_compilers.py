@@ -4,6 +4,8 @@ import contextlib
 import copy
 import io
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -82,6 +84,45 @@ class WorkshopCompilerTests(unittest.TestCase):
                 self.assertIs(options["transparent"], transparent)
                 self.assertAlmostEqual(options["displacementScale"], 0.0025)
                 self.assertAlmostEqual(options["displacementBias"], -0.0005)
+
+    def test_m02_coverage_map_is_active_in_the_material_recipe(self):
+        surface = next(row for row in self.registry["surfaces"] if row["id"] == "M02")
+        recipe = workshop.material_options(surface)
+        self.assertGreater(surface["construction"]["openAreaRatio"], 0)
+        self.assertEqual(recipe["optionsWithoutTextures"]["alphaTest"], 0.5)
+        self.assertFalse(recipe["optionsWithoutTextures"]["transparent"])
+
+    def test_status_badge_matches_form_operation_states(self):
+        components = {row["id"]: row for row in self.registry["components"]}
+        badge = components["C16"]
+        self.assertEqual(badge["states"]["operation"], components["C14"]["states"]["operation"])
+        self.assertEqual(badge["semantics"]["type"], "status")
+        self.assertEqual(badge["semantics"]["keyboard"], [])
+        self.assertEqual(badge["states"]["initial"]["operation"], "idle")
+
+    def test_dictionary_units_and_types_do_not_depend_on_first_value(self):
+        def dictionary(data):
+            generated = workshop.compile_outputs(data, self.core)
+            return {row["field"]: row for row in json.loads(
+                generated[workshop.BASE / "generated/field-dictionary.json"])}
+        before = dictionary(self.registry)
+        data = copy.deepcopy(self.registry)
+        data["surfaces"].reverse()
+        after = dictionary(data)
+        self.assertEqual(before["global.coordinates.metersPerMm"]["units"], "meters per millimeter")
+        self.assertEqual(before["surfaces[].construction.warpSpacingMm"]["units"], "millimeters")
+        key = "surfaces[].construction.yarnDiameterWarpMm"
+        self.assertEqual(before[key]["type"], "float | int")
+        self.assertEqual(before[key]["type"], after[key]["type"])
+        self.assertEqual(before[key]["units"], after[key]["units"])
+
+    def test_standalone_cli_emits_utf8_with_an_ascii_locale(self):
+        env = {**os.environ, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}
+        output = subprocess.check_output(
+            [sys.executable, "-B", "scripts/generate_textile_workshop.py", "--prompt", "P-C16"],
+            cwd=workshop.ROOT, env=env)
+        self.assertEqual(json.loads(output.decode("utf-8"))["promptId"], "P-C16")
+        self.assertIn("Checking your preview…".encode("utf-8"), output)
 
     def test_standalone_exports_light_presets_and_nested_material(self):
         outputs = workshop.compile_outputs(self.registry, self.core, standalone=True)

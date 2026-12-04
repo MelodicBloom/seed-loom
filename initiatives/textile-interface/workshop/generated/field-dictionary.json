@@ -182,7 +182,7 @@
   {
     "field": "global.coordinates.metersPerMm",
     "type": "float",
-    "units": "millimeters",
+    "units": "meters per millimeter",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "prompt compiler, traceability validator, and named future implementation contract",
     "selectedExamples": [
@@ -2538,7 +2538,7 @@
   },
   {
     "field": "surfaces[].construction.yarnDiameterWarpMm",
-    "type": "float",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2568,7 +2568,7 @@
   },
   {
     "field": "surfaces[].construction.warpSpacingMm",
-    "type": "float",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2583,7 +2583,7 @@
   },
   {
     "field": "surfaces[].construction.weftSpacingMm",
-    "type": "float",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2636,7 +2636,7 @@
   },
   {
     "field": "surfaces[].construction.plyTwistTurnsPerMm",
-    "type": "float",
+    "type": "float | int",
     "units": "turns per millimeter",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2692,7 +2692,7 @@
   },
   {
     "field": "surfaces[].construction.thicknessMm",
-    "type": "float",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2707,7 +2707,7 @@
   },
   {
     "field": "surfaces[].construction.pileHeightMm",
-    "type": "int",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2746,7 +2746,7 @@
   },
   {
     "field": "surfaces[].construction.fuzzLengthMm",
-    "type": "float",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2761,7 +2761,7 @@
   },
   {
     "field": "surfaces[].construction.fuzzCoverageRatio",
-    "type": "float",
+    "type": "float | int",
     "units": "dimensionless authored factor; inspect declared range",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2776,7 +2776,7 @@
   },
   {
     "field": "surfaces[].construction.frayLengthMm",
-    "type": "int",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2806,7 +2806,7 @@
   },
   {
     "field": "surfaces[].construction.ribPitchMm",
-    "type": "int",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2820,7 +2820,7 @@
   },
   {
     "field": "surfaces[].construction.ribHeightMm",
-    "type": "int",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2834,7 +2834,7 @@
   },
   {
     "field": "surfaces[].construction.knitLoopWidthMm",
-    "type": "int",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2847,7 +2847,7 @@
   },
   {
     "field": "surfaces[].construction.knitLoopHeightMm",
-    "type": "int",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2860,7 +2860,7 @@
   },
   {
     "field": "surfaces[].construction.knitLoopDepthMm",
-    "type": "int",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -2873,7 +2873,7 @@
   },
   {
     "field": "surfaces[].construction.openAreaRatio",
-    "type": "int",
+    "type": "float | int",
     "units": "dimensionless authored factor; inspect declared range",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "fully resolved surface prompt and material-options construction -> future geometry builder I02/I03/I04/I05",
@@ -3037,7 +3037,7 @@
   },
   {
     "field": "surfaces[].pbr.sheen",
-    "type": "float",
+    "type": "float | int",
     "units": "dimensionless authored factor; inspect declared range",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "material_options compiler -> generated/material-options.json -> future Three.js material importer I07; renderer not implemented",
@@ -3080,7 +3080,7 @@
   },
   {
     "field": "surfaces[].pbr.anisotropy",
-    "type": "float",
+    "type": "float | int",
     "units": "dimensionless authored factor; inspect declared range",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "material_options compiler -> generated/material-options.json -> future Three.js material importer I07; renderer not implemented",
@@ -3155,7 +3155,7 @@
       "MASK"
     ],
     "occurrenceCount": 32,
-    "orderedValuesSha256": "7bc26b72398a0df62e1d80963465ab331c9c94154af1fb22dcb0dda383c54936"
+    "orderedValuesSha256": "01b0bce7489537ece211cf4b942a8c5b6637046a45cfeea607a69140ade39499"
   },
   {
     "field": "surfaces[].pbr.alphaCutoff",
@@ -3287,7 +3287,7 @@
   },
   {
     "field": "surfaces[].textureContract.tileSizeMm[]",
-    "type": "float",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "asset author/export/import prompt -> I07/I13; validated metadata, unproduced textures",
@@ -4246,10 +4246,11 @@
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "resolved component prompt and graph; only C25 has an existing Core runtime binding",
     "selectedExamples": [
-      "button"
+      "button",
+      "status"
     ],
     "occurrenceCount": 25,
-    "orderedValuesSha256": "858c9f230b7ed15cd7110da555ef280a0c23ee4b8df239441f193696743f9257"
+    "orderedValuesSha256": "d146609d2af290a2bab8f3dd29105e5259b12e94dc8a67a5b5bd0c8c8a2b11bc"
   },
   {
     "field": "components[].semantics.label",
@@ -4318,10 +4319,11 @@
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "resolved component prompt and graph; only C25 has an existing Core runtime binding",
     "selectedExamples": [
-      "same labeled control"
+      "same labeled control",
+      "not applicable; status message is not interactive"
     ],
     "occurrenceCount": 25,
-    "orderedValuesSha256": "7008daf87e7bab31424bddbd5d643fa8217f80c969187987f8f348213cf0245d"
+    "orderedValuesSha256": "3dfef77f7d070fe1b28d91db646b9662aed65978aeb4cd9b610639adee25c835"
   },
   {
     "field": "components[].semantics.focusRestoration",
@@ -4330,10 +4332,11 @@
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "resolved component prompt and graph; only C25 has an existing Core runtime binding",
     "selectedExamples": [
-      "return to invoker after dismissal"
+      "return to invoker after dismissal",
+      "preserve focus on the form control"
     ],
     "occurrenceCount": 25,
-    "orderedValuesSha256": "3440ef5389b5e6c0554280eede2d46bf350423216471a4facdcfa07825ae70f0"
+    "orderedValuesSha256": "09c1b400813403d93d5b80d9ba99de382dc6e6421e64b7529e4982405cfd0fed"
   },
   {
     "field": "components[].semantics.liveRegion",
@@ -4404,8 +4407,8 @@
       "success",
       "error"
     ],
-    "occurrenceCount": 85,
-    "orderedValuesSha256": "d0e8c6d6f6d14202356b0468b857bb1cc155a80c5c716c74f14cf9a997df722e"
+    "occurrenceCount": 88,
+    "orderedValuesSha256": "fd8dc597f9f87fee57c29b750a14f74cea31a1055f6e3c62b61ceedac93301cb"
   },
   {
     "field": "components[].states.disabled",
@@ -4532,14 +4535,15 @@
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "resolved component prompt and graph; only C25 has an existing Core runtime binding",
     "selectedExamples": [
-      "native disabled for unavailable actions; reason in adjacent text"
+      "native disabled for unavailable actions; reason in adjacent text",
+      "not applicable; this status text does not perform an action"
     ],
     "occurrenceCount": 25,
-    "orderedValuesSha256": "a8a712f54e3975dfddc7a87ecce62843513a4e47e8d39aad970d2cc5cc0fe908"
+    "orderedValuesSha256": "9b9d90669bb5a80625e8b151e09254da70e0c6543550610361a9523d93c8b322"
   },
   {
     "field": "components[].motion.pressTravelPx",
-    "type": "float",
+    "type": "float | int",
     "units": "CSS pixels unless texture/image resolution",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "resolved component prompt and graph; only C25 has an existing Core runtime binding",
@@ -4565,7 +4569,7 @@
   },
   {
     "field": "components[].motion.maxTiltDeg",
-    "type": "float",
+    "type": "float | int",
     "units": "degrees",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "resolved component prompt and graph; only C25 has an existing Core runtime binding",
@@ -4731,7 +4735,7 @@
   },
   {
     "field": "components[].construction.edgeLiftMm",
-    "type": "float",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "resolved component prompt and graph; only C25 has an existing Core runtime binding",
@@ -4859,7 +4863,7 @@
       "No layout shift from moving decoration."
     ],
     "occurrenceCount": 100,
-    "orderedValuesSha256": "fb64341ff9a49abf5707d57b58f91ba95417a224830bedfc11ec0a1162191510"
+    "orderedValuesSha256": "1b2c76b8442673422e69bdfaa5b878be11179e9be4998adbb6b44cfca6258c26"
   },
   {
     "field": "components[].sourceIds[]",
@@ -5786,7 +5790,7 @@
   },
   {
     "field": "scenes[].camera.positionM[]",
-    "type": "int",
+    "type": "float | int",
     "units": "meters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "prompt compiler, traceability validator, and named future implementation contract",
@@ -5916,7 +5920,7 @@
   },
   {
     "field": "scenes[].objects[].positionMm[]",
-    "type": "int",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "prompt compiler, traceability validator, and named future implementation contract",
@@ -5931,7 +5935,7 @@
   },
   {
     "field": "scenes[].objects[].sizeMm[]",
-    "type": "int",
+    "type": "float | int",
     "units": "millimeters",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "prompt compiler, traceability validator, and named future implementation contract",
@@ -7767,7 +7771,7 @@
   },
   {
     "field": "methods[].selectedExample.gravityMps2[]",
-    "type": "int",
+    "type": "float | int",
     "units": "meters per second squared",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "method prompt and design-to-code documentation; illustrative snippets, not shipped renderer functions",

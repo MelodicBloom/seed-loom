@@ -59,10 +59,10 @@ def validate(data):
             require(bool(e[key]),'incomplete trial '+key)
     core=next(c for c in data['components'] if c['id']=='C25')
     require((ROOT/core['runtimeBinding']['existingPath']).is_file(),'Core consumer does not resolve')
-    require(data['integration']['coreSemanticId'] in (ROOT/data['integration']['coreReference']).read_text(),'Core semantic anchor absent')
+    require(data['integration']['coreSemanticId'] in (ROOT/data['integration']['coreReference']).read_text(encoding='utf-8'),'Core semantic anchor absent')
     for key in ['coreTokenAuthority','coreCompiler','suiteCompiler','suiteValidator','browserVerifier','ciWorkflow']:
         require((ROOT/data['integration'][key]).is_file(),'missing executable integration '+key)
-    workflow=(ROOT/data['integration']['ciWorkflow']).read_text()
+    workflow=(ROOT/data['integration']['ciWorkflow']).read_text(encoding='utf-8')
     for command in ['scripts/generate_textile_workshop.py --check','scripts/verify_textile_workshop.py','scripts/verify_textile_visual.py','scripts/verify_textile_evidence_failure.py','needs: validate-textile-interface']:
         require(command in workflow,'CI wiring missing '+command)
     return len(items)
@@ -78,10 +78,10 @@ def main():
     checks=[]
     def record(name,condition):
         require(condition,name);checks.append({'name':name,'passed':True})
-    data=json.loads(SOURCE.read_text());core=json.loads(CORE.read_text())
+    data=json.loads(SOURCE.read_text(encoding='utf-8'));core=json.loads(CORE.read_text(encoding='utf-8'))
     count=validate(data);record('complete typed registry',count==sum(len(data[g]) for g in GROUPS))
     expected=compile_outputs(data,core)
-    record('all generated outputs synchronized',all(p.is_file() and p.read_text()==s for p,s in expected.items()))
+    record('all generated outputs synchronized',all(p.is_file() and p.read_text(encoding='utf-8')==s for p,s in expected.items()))
     record('compiler deterministic',expected==compile_outputs(data,core))
     changed=copy.deepcopy(data); denim=next(s for s in changed['surfaces'] if s['id']=='M14');denim['construction']['yarnDiameterWarpMm']+=.05
     mutated=compile_outputs(changed,core)
@@ -99,16 +99,16 @@ def main():
     record('reject missing numeric map contract',rejects(bad))
     bad=copy.deepcopy(data);bad['global']['coordinates']['metersPerMm']=1
     record('reject mixed units',rejects(bad))
-    index=json.loads((BASE/'generated/prompt-index.json').read_text())
-    trace=json.loads((BASE/'generated/traceability.json').read_text())
+    index=json.loads((BASE/'generated/prompt-index.json').read_text(encoding='utf-8'))
+    trace=json.loads((BASE/'generated/traceability.json').read_text(encoding='utf-8'))
     record('one prompt and trace node per specification',len(index)==count==len(trace['nodes']))
     standalone=compile_outputs(data,core,standalone=True)
     payloads=[json.loads(block) for p,s in standalone.items() if p.parent.name=='prompts' for block in re.findall(r'```json\n(.*?)\n```',s,re.S)]
     record('standalone exports contain every prompt and selected global values',len(payloads)==count and {p['promptId'] for p in payloads}=={i['promptId'] for i in index} and all(p['globalContract']['coordinates']['metersPerMm']==.001 for p in payloads))
-    require(all(p.read_text()==s for p,s in expected.items()),'mutation touched original files')
-    record('mutation leaves canonical and generated files untouched',json.loads(SOURCE.read_text())==data)
+    require(all(p.read_text(encoding='utf-8')==s for p,s in expected.items()),'mutation touched original files')
+    record('mutation leaves canonical and generated files untouched',json.loads(SOURCE.read_text(encoding='utf-8'))==data)
     report={'kind':'workshop specification/compiler checks; not rendered realism evidence','status':'complete','github_sha':os.environ.get('GITHUB_SHA','local-source-digests-only'),'source_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [SOURCE,CORE,Path(__file__),ROOT/'scripts/generate_textile_workshop.py']},'counts':{g:len(data[g]) for g in GROUPS},'checks':checks,'summary':{'passed':len(checks),'failed':0},'openGapIds':[g['id'] for g in data['gaps']]}
-    out=ROOT/'artifacts/textile-workshop';out.mkdir(parents=True,exist_ok=True);(out/'contract-evidence.json').write_text(json.dumps(report,indent=2)+'\n')
+    out=ROOT/'artifacts/textile-workshop';out.mkdir(parents=True,exist_ok=True);(out/'contract-evidence.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     for c in checks:print('PASS: '+c['name'])
     print(f'{len(checks)} contract checks; {count} prompts. Runtime and visual gaps remain explicit.');return 0
 

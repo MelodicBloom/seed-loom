@@ -315,7 +315,7 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
       ],
       "displacementScaleMm": 0.12,
       "displacementBiasMm": 0.0,
-      "alphaMode": "OPAQUE",
+      "alphaMode": "MASK",
       "alphaCutoff": 0.5,
       "opacity": 1.0,
       "transmission": 0.0,

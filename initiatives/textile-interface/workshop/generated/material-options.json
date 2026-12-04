@@ -207,7 +207,7 @@
       ],
       "displacementScale": 0.00012,
       "displacementBias": 0.0,
-      "alphaTest": 0,
+      "alphaTest": 0.5,
       "transparent": false,
       "opacity": 1.0,
       "transmission": 0.0,
