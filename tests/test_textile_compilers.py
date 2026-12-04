@@ -83,6 +83,38 @@ class WorkshopCompilerTests(unittest.TestCase):
                 self.assertAlmostEqual(options["displacementScale"], 0.0025)
                 self.assertAlmostEqual(options["displacementBias"], -0.0005)
 
+    def test_standalone_exports_light_presets_and_nested_material(self):
+        outputs = workshop.compile_outputs(self.registry, self.core, standalone=True)
+        for key in ("P-C13", "P-C19", "P-G01"):
+            with self.subTest(prompt=key):
+                section = next(section for path, body in outputs.items()
+                               if path.suffix == ".md" and path.parent.name == "prompts"
+                               for section in body.split("\n## ") if section.startswith(key + " "))
+                payload = json.loads(section.split("```json\n", 1)[1].split("```", 1)[0])
+                self.assertEqual(payload["relevantLightPresets"], self.registry["lightPresets"])
+                if key == "P-C19":
+                    self.assertIn("M31", [item["id"] for item in payload["resolvedDependencies"]])
+
+    def test_workshop_rejects_invalid_nested_targets_and_channel_mapping(self):
+        for mode, expected in (
+            ("missing", "unknown dependency MISSING"),
+            ("category", "must target surfaces"),
+            ("channels", "ORM channels must match"),
+        ):
+            with self.subTest(mode=mode):
+                data = copy.deepcopy(self.registry)
+                def record(group, identity):
+                    return next(item for item in data[group] if item["id"] == identity)
+                if mode == "missing":
+                    record("components", "C19")["construction"]["threadMaterialId"] = "MISSING"
+                elif mode == "category":
+                    record("components", "C08")["materialIds"] = ["C10"]
+                else:
+                    record("surfaces", "M14")["textureContract"]["requiredMaps"]["orm"]["channels"] = (
+                        "R=AO G=metalness multiplier B=roughness multiplier")
+                with self.assertRaisesRegex(ValueError, expected):
+                    verifier.validate(data)
+
     def test_standalone_prompt_resolves_cycle_and_shared_source_once(self):
         data = copy.deepcopy(self.registry)
         for group in workshop.GROUPS:

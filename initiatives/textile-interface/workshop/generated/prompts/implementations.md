@@ -983,8 +983,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     "F06",
     "M04",
     "A18",
-    "M14",
-    "M31"
+    "M31",
+    "M14"
   ],
   "sourceIds": [
     "S00",
@@ -1222,10 +1222,10 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     "M03",
     "M04",
     "A13",
+    "M31",
     "M28",
     "M20",
-    "A12",
-    "M31"
+    "A12"
   ],
   "sourceIds": [
     "S00",
@@ -1608,8 +1608,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     "C05",
     "C06",
     "C14",
-    "M04",
     "M31",
+    "M04",
     "A12",
     "A13",
     "M14",

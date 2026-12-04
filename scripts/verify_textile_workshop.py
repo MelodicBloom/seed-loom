@@ -12,7 +12,7 @@ import math
 import os
 import re
 from pathlib import Path
-from generate_textile_workshop import BASE, CORE, GROUPS, ROOT, SOURCE, compile_outputs, dependencies, records
+from generate_textile_workshop import BASE, CORE, GROUPS, ROOT, SOURCE, compile_outputs, dependency_links, records, ORM_CHANNELS
 
 def require(condition, message):
     """Fail closed without relying on Python assertions that -O can disable."""
@@ -25,11 +25,14 @@ def validate(data):
     require(data['global']['render']['packageVersion']=='0.187.0','renderer recipe version drift')
     items=list(records(data)); ids=[i['id'] for _,i in items]
     require(len(ids)==len(set(ids)) and len(ids)>0,'empty or duplicate record IDs')
-    known=set(ids); sources={s['sourceId'] for s in data['sources']}
+    category_by_id={item['id']: group for group,item in items}; sources={s['sourceId'] for s in data['sources']}
     require(len(sources)==len(data['sources']),'duplicate source IDs')
     for group,item in items:
         require(bool(item['name']),'empty record name')
-        for dep in dependencies(item):require(dep in known,f'{item["id"]}: unknown dependency {dep}')
+        for field, dep, expected_category in dependency_links(item):
+            require(dep in category_by_id, f'{item["id"]}.{field}: unknown dependency {dep}')
+            require(expected_category is None or category_by_id[dep] == expected_category,
+                    f'{item["id"]}.{field}: {dep} must target {expected_category}')
         for src in item.get('sourceIds',['S00']):require(src in sources,f'unknown source {src}')
         require('implemented' not in item.get('status','') or item.get('status')=='implemented-unverified','unsupported implementation promotion')
     normalized=['roughness','metalness','specularIntensity','sheen','sheenRoughness','anisotropy','alphaCutoff','opacity','transmission','clearcoat','clearcoatRoughness','iridescence']
@@ -45,6 +48,7 @@ def validate(data):
         require(set(t['requiredMaps'])=={'baseColor','normal','orm','height','sheenColor','sheenRoughness','anisotropy','coverage'},'map contract incomplete')
         require(t['requiredMaps']['baseColor']['colorSpace']=='sRGB','albedo color space')
         require(t['requiredMaps']['normal']['colorSpace']=='non-color','normal must be non-color')
+        require(t['requiredMaps']['orm']['channels'] == ORM_CHANNELS, f'{s["id"]}: ORM channels must match the importer binding')
         require(t['requiredMaps']['sheenRoughness']['channels'].startswith('A='),'sheen roughness must occupy alpha')
     for a in data['assets']:
         require(a['status']=='planned-not-produced','asset availability needs a separate evidence promotion')

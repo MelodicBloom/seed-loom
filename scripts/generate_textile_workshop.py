@@ -86,13 +86,31 @@ def field_meaning(path):
         consumer='prompt compiler, traceability validator, and named future implementation contract'
     return units,consumer
 
+TYPED_LIST_LINKS = {'materialIds':'surfaces', 'componentIds':'components', 'assetIds':'assets', 'dependencyIds':None, 'methodIds':'methods', 'verificationIds':'experiments', 'affectedIds':None}
+TYPED_SINGLE_LINKS = {'methodId':'methods', 'threadMaterialId':'surfaces'}
+ORM_CHANNELS = 'R=AO G=roughness multiplier B=metalness multiplier'
+
+def dependency_links(item):
+    if isinstance(item, dict):
+        for key, value in item.items():
+            if key in TYPED_LIST_LINKS:
+                if not isinstance(value, list) or any(not isinstance(dep, str) or not dep for dep in value):
+                    raise ValueError(f'{key}: expected a list of non-empty IDs')
+                yield from ((key, dep, TYPED_LIST_LINKS[key]) for dep in value)
+            elif key in TYPED_SINGLE_LINKS:
+                if not isinstance(value, str) or not value:
+                    raise ValueError(f'{key}: expected a non-empty ID')
+                yield key, value, TYPED_SINGLE_LINKS[key]
+            elif isinstance(value, (dict, list)):
+                yield from dependency_links(value)
+    elif isinstance(item, list):
+        for value in item:
+            yield from dependency_links(value)
+
 def dependencies(item):
-    """Collect typed links that the validator must resolve."""
-    result=[]
-    for key in ('materialIds','componentIds','assetIds','dependencyIds','methodIds','verificationIds','affectedIds'):
-        result.extend(item.get(key,[]))
-    if item.get('methodId'):result.append(item['methodId'])
-    return list(dict.fromkeys(result))
+    links = dict(item)
+    first = {key: links.pop(key) for key in (*TYPED_LIST_LINKS, *TYPED_SINGLE_LINKS) if key in links}
+    return list(dict.fromkeys(dep for _, dep, _ in (*dependency_links(first), *dependency_links(links))))
 
 def compile_outputs(data, core, standalone=False):
     """Compile all consumer documents without mutating either canonical input."""
@@ -122,7 +140,7 @@ def compile_outputs(data, core, standalone=False):
         refs=list(dict.fromkeys(s for record in [item,*[by_id[i] for i in closure]] for s in record.get('sourceIds',['S00'])))
         payload={'promptId':pid,'task':instructions[group],'specification':item,'returnContract':{'required':['resultStatus','selectedValuesUsed','changedFilesOrAssets','implementationMapping','testsExecuted','evidence','openGaps','interpretations'],'permittedResultStatus':['specified','implemented-unverified','pass','fail','blocked','inconclusive'],'rules':['Keep source facts, design choices, interpretations and measurements distinct.','No invented specimen data, licenses, hashes, successful tests, or deployments.','Do not silently change values; propose and justify a versioned change.','No unrelated refactor, force push, merge, publication, or message to another person.']}}
         if standalone:
-            payload.update(globalContract=common,resolvedDependencies=resolved,relevantLightPresets=data['lightPresets'] if group in ['surfaces','scenes','implementations','experiments'] else {},sources=[source_by_id[s] for s in refs])
+            payload.update(globalContract=common,resolvedDependencies=resolved,relevantLightPresets=data['lightPresets'],sources=[source_by_id[s] for s in refs])
         else:
             payload.update(globalContractRef='../../registry.json#/global',dependencyIds=closure,sourceIds=refs,standaloneCommand='python scripts/generate_textile_workshop.py --prompt '+pid)
         direction='Copy the entire JSON contract into the agent or production tool.' if standalone else 'For a self-contained copy with all dependency values, run the standaloneCommand in this contract.'

@@ -1245,7 +1245,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
     "M29",
-    "A07"
+    "A07",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -1409,7 +1410,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
     "M30",
-    "A08"
+    "A08",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -1584,7 +1586,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "dependencyIds": [
     "M27",
     "M15",
-    "A09"
+    "A09",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -1946,8 +1949,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     "M10",
     "M04",
     "A18",
-    "M14",
-    "M31"
+    "M31",
+    "M14"
   ],
   "sourceIds": [
     "S00",
@@ -2542,7 +2545,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "dependencyIds": [
     "M03",
     "M04",
-    "A13"
+    "A13",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -2725,7 +2729,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
     "M04",
-    "A13"
+    "A13",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -3449,7 +3454,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
     "M04",
-    "M27"
+    "M27",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -3993,7 +3999,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "dependencyIds": [
     "M27",
     "M04",
-    "A05"
+    "A05",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -4154,7 +4161,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   },
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
-    "M03"
+    "M03",
+    "M31"
   ],
   "sourceIds": [
     "S00",
