@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import sys
+import tempfile
 import re
 from pathlib import Path
 
@@ -200,8 +201,24 @@ def main():
     if args.export_directory:
         export=args.export_directory.resolve()
         if export==BASE or BASE in export.parents:parser.error('Export outside the canonical workshop directory')
+        destinations=[]
         for path,content in out.items():
-            dest=export/path.relative_to(BASE/'generated');dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(content,encoding='utf-8')
+            dest=export/path.relative_to(BASE/'generated')
+            resolved=dest.resolve()
+            if (dest.is_symlink() or resolved!=dest or not resolved.is_relative_to(export)
+                    or resolved.is_relative_to(BASE)):
+                parser.error('Unsafe standalone export destination: '+str(dest))
+            destinations.append((dest,content))
+        for dest,content in destinations:
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            temporary=None
+            try:
+                with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=dest.parent,delete=False) as file:
+                    temporary=Path(file.name)
+                    file.write(content)
+                temporary.replace(dest)
+            finally:
+                if temporary is not None:temporary.unlink(missing_ok=True)
         print(f'Exported {len(out)} standalone documents.');return 0
     stale=[]
     for path,content in out.items():

@@ -450,10 +450,10 @@
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "prompt compiler, traceability validator, and named future implementation contract",
     "selectedExamples": [
-      "PCFSoftShadowMap"
+      "PCFShadowMap"
     ],
     "occurrenceCount": 1,
-    "orderedValuesSha256": "e1dc628acd3bd09dbf9055a3a852084b80938dcefcb66ff8c1b765815c6df1ba"
+    "orderedValuesSha256": "17b0eaaff5815ae9a32f547621d4756f6b33eb42df62eb9f0b08c6f8743c3b94"
   },
   {
     "field": "global.render.shadowMapSizePx",
@@ -3293,12 +3293,12 @@
     "consumer": "asset author/export/import prompt -> I07/I13; validated metadata, unproduced textures",
     "selectedExamples": [
       32.16,
-      32.55,
+      31.0,
       32.0,
       31.5
     ],
     "occurrenceCount": 64,
-    "orderedValuesSha256": "fa779ef3f5931ed33a6047e1df33fe32587f9b8b4f4edafa92e0b933f9814304"
+    "orderedValuesSha256": "c857cc24b64c4f890814b94b3aabbe1bcc558c7300dc7e10e5f00ba9606bd747"
   },
   {
     "field": "surfaces[].textureContract.masterResolutionPx",
@@ -4033,6 +4033,18 @@
     ],
     "occurrenceCount": 160,
     "orderedValuesSha256": "430485ea9fcfb6c2bee7d3cce303dc8cca995997f30b69e81d97bd2cb4a98d7d"
+  },
+  {
+    "field": "surfaces[].textureContract.repeatCells[]",
+    "type": "int",
+    "units": "dimensionless scalar or count; semantic meaning is the named owning field",
+    "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
+    "consumer": "asset author/export/import prompt -> I07/I13; validated metadata, unproduced textures",
+    "selectedExamples": [
+      2
+    ],
+    "occurrenceCount": 8,
+    "orderedValuesSha256": "6ba70a6388c98705871810339bc7bf5a2ce537fd3bed24dfc59913204e52de25"
   },
   {
     "field": "components[].id",

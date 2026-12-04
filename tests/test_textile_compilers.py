@@ -85,6 +85,85 @@ class WorkshopCompilerTests(unittest.TestCase):
                 self.assertAlmostEqual(options["displacementScale"], 0.0025)
                 self.assertAlmostEqual(options["displacementBias"], -0.0005)
 
+    def test_legacy_shadow_mode_and_odd_weave_tile_are_rejected(self):
+        data = copy.deepcopy(self.registry)
+        verifier.validate(data)
+        data["global"]["render"]["shadowType"] = "PCFSoftShadowMap"
+        with self.assertRaisesRegex(ValueError, "unsupported .* shadow map"):
+            verifier.validate(data)
+        for identity in ("M02", "M10", "M11", "M16"):
+            with self.subTest(material=identity):
+                data = copy.deepcopy(self.registry)
+                surface = next(row for row in data["surfaces"] if row["id"] == identity)
+                surface["textureContract"]["tileSizeMm"][1] = 21 * surface["construction"]["weftSpacingMm"]
+                with self.assertRaisesRegex(ValueError, "complete weave periods"):
+                    verifier.validate(data)
+
+    def test_contract_receipt_rejects_exact_source_byte_drift(self):
+        original = Path.read_bytes
+        calls = 0
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = Path(directory) / "contract.json"
+            def simulated_read(path):
+                nonlocal calls
+                snapshot = original(path)
+                if path == verifier.SOURCE:
+                    calls += 1
+                    if calls > 1:
+                        return snapshot + b"\n"
+                return snapshot
+            write = verifier.write_receipt
+            with (patch.object(Path, "read_bytes", simulated_read),
+                  patch.object(verifier, "write_receipt", side_effect=lambda _, report: write(receipt, report))):
+                with self.assertRaisesRegex(ValueError, "canonical and generated files untouched"):
+                    verifier.main()
+            self.assertEqual(json.loads(receipt.read_text(encoding="utf-8"))["status"],
+                             "failed-or-incomplete")
+
+    def test_ci_comment_or_disabled_step_is_not_runnable(self):
+        source = (workshop.ROOT / self.registry["integration"]["ciWorkflow"]).read_text(encoding="utf-8")
+        verifier.validate_workflow(source)
+        line = "        run: python scripts/verify_textile_visual.py"
+        self.assertIn(line, source)
+        for altered in ("        # " + line.strip(), "        if: false\n" + line,
+                        '        if: ${{ false }}\n' + line):
+            with self.subTest(altered=altered):
+                with self.assertRaisesRegex(ValueError, "Missing runnable CI steps"):
+                    verifier.validate_workflow(source.replace(line, altered, 1))
+
+    def test_failed_contract_run_replaces_previous_success(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            invalid = root / "invalid.json"
+            invalid.write_text("{}", encoding="utf-8")
+            receipt = root / "artifacts/textile-workshop/contract-evidence.json"
+            receipt.parent.mkdir(parents=True)
+            receipt.write_text('{"status":"complete"}', encoding="utf-8")
+            with patch.multiple(verifier, ROOT=root, SOURCE=invalid):
+                with self.assertRaises((ValueError, FileNotFoundError)):
+                    verifier.main()
+            self.assertEqual(json.loads(receipt.read_text(encoding="utf-8"))["status"],
+                             "failed-or-incomplete")
+
+    def test_standalone_export_refuses_existing_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            export = root / "export"
+            export.mkdir()
+            fixture = root / "protected-fixture.md"
+            fixture.write_text("unchanged", encoding="utf-8")
+            try:
+                (export / "PROMPTS.md").symlink_to(fixture)
+            except (OSError, NotImplementedError) as exc:
+                self.skipTest(str(exc))
+            result = subprocess.run(
+                [sys.executable, "-B", "scripts/generate_textile_workshop.py", "--export-directory", str(export)],
+                cwd=workshop.ROOT, capture_output=True, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(b"Unsafe standalone export destination", result.stderr)
+            self.assertEqual(fixture.read_text(encoding="utf-8"), "unchanged")
+            self.assertFalse((export / "traceability.json").exists())
+
     def test_m02_coverage_map_is_active_in_the_material_recipe(self):
         surface = next(row for row in self.registry["surfaces"] if row["id"] == "M02")
         recipe = workshop.material_options(surface)
