@@ -161,21 +161,31 @@ def verify():
 
 if __name__ == "__main__":
     error = None
+    completed_all_gates = False
+    source_paths = (HTML, CSS, *MATERIAL_SOURCES, BASE / "tokens/textile.tokens.json", BASE / "workshop/registry.json", Path(__file__))
+
+    def source_hashes():
+        return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "missing" for path in source_paths}
+
+    sources = {}
     try:
+        sources = source_hashes()
         for required in (HTML,CSS,*MATERIAL_SOURCES,BASE/'tokens/textile.tokens.json',BASE/'workshop/registry.json'):
             if not required.is_file():raise FileNotFoundError(str(required))
         verify()
+        if os.environ.get('TEXTILE_TEST_INJECT_FAILURE') == 'late-keyboard-interrupt':
+            raise KeyboardInterrupt('Controlled late interruption before evidence gates')
         if len(checks) != EXPECTED_CHECK_COUNT or {c['name'] for c in checks} != EXPECTED_CHECK_NAMES:
             raise RuntimeError(f'Expected {EXPECTED_CHECK_COUNT} checks; received {len(checks)}')
         if {p.name for p in EVIDENCE.glob('*.png')} != EXPECTED_SCREENSHOTS:
             raise RuntimeError('Screenshot set is incomplete or unexpected')
-    except Exception as exc:
+        if sources != source_hashes():
+            raise RuntimeError('Capture source bytes changed during verification')
+        completed_all_gates = True
+    except (Exception, KeyboardInterrupt) as exc:
         error = f'{type(exc).__name__}: {exc}'
     finally:
-        sources = {}
-        for path in (HTML, CSS, *MATERIAL_SOURCES, BASE / "tokens" / "textile.tokens.json", BASE / 'workshop/registry.json', Path(__file__)):
-            sources[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else 'missing'
-        complete = error is None and len(checks) == EXPECTED_CHECK_COUNT and all(c['passed'] for c in checks)
+        complete = completed_all_gates and error is None and all(c['passed'] for c in checks)
         manifest = {
             "kind": "local browser evidence, not hosted production verification",
             "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
