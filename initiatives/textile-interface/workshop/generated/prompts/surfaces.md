@@ -315,7 +315,7 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
       ],
       "displacementScaleMm": 0.12,
       "displacementBiasMm": 0.0,
-      "alphaMode": "OPAQUE",
+      "alphaMode": "MASK",
       "alphaCutoff": 0.5,
       "opacity": 1.0,
       "transmission": 0.0,
@@ -329,8 +329,12 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     },
     "textureContract": {
       "tileSizeMm": [
-        32.55,
-        32.55
+        31.0,
+        31.0
+      ],
+      "repeatCells": [
+        2,
+        2
       ],
       "masterResolutionPx": 2048,
       "runtimeResolutionT1Px": 1024,
@@ -2317,8 +2321,12 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     },
     "textureContract": {
       "tileSizeMm": [
-        32.12,
-        32.12
+        31.68,
+        31.68
+      ],
+      "repeatCells": [
+        2,
+        2
       ],
       "masterResolutionPx": 2048,
       "runtimeResolutionT1Px": 1024,
@@ -2568,8 +2576,12 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     },
     "textureContract": {
       "tileSizeMm": [
-        31.9,
-        31.9
+        32.12,
+        32.12
+      ],
+      "repeatCells": [
+        2,
+        2
       ],
       "masterResolutionPx": 2048,
       "runtimeResolutionT1Px": 1024,
@@ -3803,8 +3815,12 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     },
     "textureContract": {
       "tileSizeMm": [
-        31.96,
-        31.96
+        32.64,
+        32.64
+      ],
+      "repeatCells": [
+        2,
+        2
       ],
       "masterResolutionPx": 2048,
       "runtimeResolutionT1Px": 1024,

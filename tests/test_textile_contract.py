@@ -233,7 +233,7 @@ class InterruptedEvidenceTests(unittest.TestCase):
 
         with patch.object(evidence, "ROOT", self.root), patch.object(evidence.subprocess, "run", side_effect=run_child):
             with redirect_stdout(io.StringIO()):
-                return evidence.main()
+                return evidence.check_interruption('1', 3, 'Controlled interruption')
 
     def test_accepts_one_fresh_diagnostic_and_ignores_prior_receipt(self):
         self.assertEqual(self.run_control(fresh=[self.valid]), 0)

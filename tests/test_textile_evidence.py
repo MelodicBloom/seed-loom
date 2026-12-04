@@ -51,10 +51,15 @@ class InterruptedEvidenceTests(unittest.TestCase):
                 patch.dict(os.environ, {"TEXTILE_TEST_INJECT_FAILURE": "0"}),
                 contextlib.redirect_stdout(io.StringIO()),
             ):
-                return gate.main()
+                return gate.check_interruption('1', 3, 'Controlled interruption')
 
     def test_accepts_one_fresh_diagnostic_receipt_from_failed_child(self):
         self.assertEqual(self.run_gate(), 0)
+
+    def test_main_exercises_early_and_late_interruptions(self):
+        with patch.object(gate, 'check_interruption') as check:
+            self.assertEqual(gate.main(), 0)
+        self.assertEqual([call.args[:2] for call in check.call_args_list], [('1', 3), ('late-keyboard-interrupt', 17)])
 
     def test_rejects_successful_child_or_wrong_number_of_fresh_receipts(self):
         for outcome in ({"returncode": 0}, {"fresh_count": 0}, {"fresh_count": 2}):

@@ -1245,7 +1245,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
     "M29",
-    "A07"
+    "A07",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -1409,7 +1410,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
     "M30",
-    "A08"
+    "A08",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -1584,7 +1586,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "dependencyIds": [
     "M27",
     "M15",
-    "A09"
+    "A09",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -1946,8 +1949,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     "M10",
     "M04",
     "A18",
-    "M14",
-    "M31"
+    "M31",
+    "M14"
   ],
   "sourceIds": [
     "S00",
@@ -2542,7 +2545,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "dependencyIds": [
     "M03",
     "M04",
-    "A13"
+    "A13",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -2725,7 +2729,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
     "M04",
-    "A13"
+    "A13",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -2780,13 +2785,13 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     },
     "semantics": {
       "element": "p role=status",
-      "type": "button",
+      "type": "status",
       "label": "Preview only",
       "action": "display actual operation status",
       "targetId": "preview-status",
       "keyboard": [],
-      "tapAlternative": "same labeled control",
-      "focusRestoration": "return to invoker after dismissal",
+      "tapAlternative": "not applicable; status message is not interactive",
+      "focusRestoration": "preserve focus on the form control",
       "liveRegion": "polite status only",
       "selectionAttribute": "none"
     },
@@ -2798,7 +2803,10 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
         "not-applicable"
       ],
       "operation": [
-        "idle"
+        "idle",
+        "loading",
+        "success",
+        "error"
       ],
       "disabled": false,
       "initial": {
@@ -2811,7 +2819,7 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
       "loadingCopy": "Checking your preview…",
       "successCopy": "Preview complete. Nothing sent.",
       "errorCopy": "Check the form fields.",
-      "disabledRule": "native disabled for unavailable actions; reason in adjacent text"
+      "disabledRule": "not applicable; this status text does not perform an action"
     },
     "motion": {
       "pressTravelPx": 1.5,
@@ -2848,7 +2856,7 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
     "intent": "Make the next action legible while material construction reinforces its state.",
     "acceptance": [
       "Label and purpose remain clear with decoration removed.",
-      "Keyboard and tap complete the same action.",
+      "Operation feedback is visible and announced without moving focus.",
       "State is not communicated by material or color alone.",
       "No layout shift from moving decoration."
     ],
@@ -3449,7 +3457,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
     "M04",
-    "M27"
+    "M27",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -3993,7 +4002,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   "dependencyIds": [
     "M27",
     "M04",
-    "A05"
+    "A05",
+    "M31"
   ],
   "sourceIds": [
     "S00",
@@ -4154,7 +4164,8 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
   },
   "globalContractRef": "../../registry.json#/global",
   "dependencyIds": [
-    "M03"
+    "M03",
+    "M31"
   ],
   "sourceIds": [
     "S00",

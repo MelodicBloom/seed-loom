@@ -8,6 +8,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
+import tempfile
 import re
 from pathlib import Path
 
@@ -55,6 +57,7 @@ def field_meaning(path):
     units='none; string, boolean, enum, or metadata'
     for suffix,unit in [('Micrometers','micrometers'),('Seconds','seconds'),('MPerN','meters per newton'),('NPerM','newtons per meter'),('NsPerM','newton seconds per meter'),('Mps2','meters per second squared'),('Mps','meters per second'),('Mm','millimeters'),('Nm','nanometers'),('Px','CSS pixels unless texture/image resolution'),('Rad','radians'),('Deg','degrees'),('Ms','milliseconds'),('Kg','kilograms'),('KiB','1024 bytes'),('MiB','1048576 bytes'),('Hz','hertz'),('DbfsMax','dBFS peak ceiling'),('PercentCases','percent'),('Ch','approximate character width'),('M','meters')]:
         if end.endswith(suffix): units=unit; break
+    if end == 'metersPerMm': units='meters per millimeter'
     if end in ['normalScaleXY','flatteningZ','openAreaRatio','fuzzCoverageRatio','maxDpr','exposure','canvasAspectRatio','bodyLineHeight','labelLineHeight','opacity','runtimeGain','safeInsetRatio']:
         units='dimensionless factor'
     if end in ['fiberDiameterMicrometers']:units='micrometers'
@@ -86,13 +89,31 @@ def field_meaning(path):
         consumer='prompt compiler, traceability validator, and named future implementation contract'
     return units,consumer
 
+TYPED_LIST_LINKS = {'materialIds':'surfaces', 'componentIds':'components', 'assetIds':'assets', 'dependencyIds':None, 'methodIds':'methods', 'verificationIds':'experiments', 'affectedIds':None}
+TYPED_SINGLE_LINKS = {'methodId':'methods', 'threadMaterialId':'surfaces'}
+ORM_CHANNELS = 'R=AO G=roughness multiplier B=metalness multiplier'
+
+def dependency_links(item):
+    if isinstance(item, dict):
+        for key, value in item.items():
+            if key in TYPED_LIST_LINKS:
+                if not isinstance(value, list) or any(not isinstance(dep, str) or not dep for dep in value):
+                    raise ValueError(f'{key}: expected a list of non-empty IDs')
+                yield from ((key, dep, TYPED_LIST_LINKS[key]) for dep in value)
+            elif key in TYPED_SINGLE_LINKS:
+                if not isinstance(value, str) or not value:
+                    raise ValueError(f'{key}: expected a non-empty ID')
+                yield key, value, TYPED_SINGLE_LINKS[key]
+            elif isinstance(value, (dict, list)):
+                yield from dependency_links(value)
+    elif isinstance(item, list):
+        for value in item:
+            yield from dependency_links(value)
+
 def dependencies(item):
-    """Collect typed links that the validator must resolve."""
-    result=[]
-    for key in ('materialIds','componentIds','assetIds','dependencyIds','methodIds','verificationIds','affectedIds'):
-        result.extend(item.get(key,[]))
-    if item.get('methodId'):result.append(item['methodId'])
-    return list(dict.fromkeys(result))
+    links = dict(item)
+    first = {key: links.pop(key) for key in (*TYPED_LIST_LINKS, *TYPED_SINGLE_LINKS) if key in links}
+    return list(dict.fromkeys(dep for _, dep, _ in (*dependency_links(first), *dependency_links(links))))
 
 def compile_outputs(data, core, standalone=False):
     """Compile all consumer documents without mutating either canonical input."""
@@ -122,7 +143,7 @@ def compile_outputs(data, core, standalone=False):
         refs=list(dict.fromkeys(s for record in [item,*[by_id[i] for i in closure]] for s in record.get('sourceIds',['S00'])))
         payload={'promptId':pid,'task':instructions[group],'specification':item,'returnContract':{'required':['resultStatus','selectedValuesUsed','changedFilesOrAssets','implementationMapping','testsExecuted','evidence','openGaps','interpretations'],'permittedResultStatus':['specified','implemented-unverified','pass','fail','blocked','inconclusive'],'rules':['Keep source facts, design choices, interpretations and measurements distinct.','No invented specimen data, licenses, hashes, successful tests, or deployments.','Do not silently change values; propose and justify a versioned change.','No unrelated refactor, force push, merge, publication, or message to another person.']}}
         if standalone:
-            payload.update(globalContract=common,resolvedDependencies=resolved,relevantLightPresets=data['lightPresets'] if group in ['surfaces','scenes','implementations','experiments'] else {},sources=[source_by_id[s] for s in refs])
+            payload.update(globalContract=common,resolvedDependencies=resolved,relevantLightPresets=data['lightPresets'],sources=[source_by_id[s] for s in refs])
         else:
             payload.update(globalContractRef='../../registry.json#/global',dependencyIds=closure,sourceIds=refs,standaloneCommand='python scripts/generate_textile_workshop.py --prompt '+pid)
         direction='Copy the entire JSON contract into the agent or production tool.' if standalone else 'For a self-contained copy with all dependency values, run the standaloneCommand in this contract.'
@@ -136,8 +157,7 @@ def compile_outputs(data, core, standalone=False):
     for path,value in leaf_rows(data):
         if path not in fields:
             unit,consumer=field_meaning(path)
-            if type(value) in [int,float] and unit.startswith('none;'):unit='dimensionless scalar or count; semantic meaning is the named owning field'
-            fields[path]={'field':path,'type':type(value).__name__,'units':unit,'valueAuthority':'API/standards constraint where cited; otherwise design-selected or status metadata','consumer':consumer,'selectedExamples':[],'allSelectedValues':[]}
+            fields[path]={'field':path,'type':None,'units':unit,'valueAuthority':'API/standards constraint where cited; otherwise design-selected or status metadata','consumer':consumer,'selectedExamples':[],'allSelectedValues':[]}
         fields[path]['allSelectedValues'].append(value)
         if value not in fields[path]['selectedExamples'] and len(fields[path]['selectedExamples'])<4: fields[path]['selectedExamples'].append(value)
     mats=[material_options(s) for s in data['surfaces']]
@@ -149,6 +169,10 @@ def compile_outputs(data, core, standalone=False):
     css.append('}')
     for field in fields.values():
         values=field.pop('allSelectedValues')
+        observed_types={type(value) for value in values}
+        field['type']=' | '.join(sorted(t.__name__ for t in observed_types))
+        if observed_types & {int,float} and field['units'].startswith('none;'):
+            field['units']='dimensionless scalar or count; semantic meaning is the named owning field'
         field['occurrenceCount']=len(values)
         field['orderedValuesSha256']=hashlib.sha256(dump(values).encode()).hexdigest()
     trace={'version':data['global']['version'],'integration':data['integration'],'nodes':nodes,'coreSourceBindings':core_rows,'feedbackLoop':'intent -> registry -> resolved prompt/adapter -> runtime or planned consumer -> test -> evidence -> experiment/reviewer -> versioned correction','statusBoundary':'Contract completeness is not runtime completeness or visual acceptance.'}
@@ -167,7 +191,7 @@ def main():
     parser=argparse.ArgumentParser(); mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--check',action='store_true');mode.add_argument('--prompt');mode.add_argument('--export-directory',type=Path)
     args=parser.parse_args()
-    data=json.loads(SOURCE.read_text()); core=json.loads(CORE.read_text()); out=compile_outputs(data,core,standalone=bool(args.prompt or args.export_directory))
+    data=json.loads(SOURCE.read_text(encoding='utf-8')); core=json.loads(CORE.read_text(encoding='utf-8')); out=compile_outputs(data,core,standalone=bool(args.prompt or args.export_directory))
     if args.prompt:
         ident=args.prompt.upper();ident=ident if ident.startswith('P-') else 'P-'+ident
         row=next((r for r in json.loads(out[BASE/'generated/prompt-index.json']) if r['promptId']==ident),None)
@@ -177,17 +201,35 @@ def main():
     if args.export_directory:
         export=args.export_directory.resolve()
         if export==BASE or BASE in export.parents:parser.error('Export outside the canonical workshop directory')
+        destinations=[]
         for path,content in out.items():
-            dest=export/path.relative_to(BASE/'generated');dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(content)
+            dest=export/path.relative_to(BASE/'generated')
+            resolved=dest.resolve()
+            if (dest.is_symlink() or resolved!=dest or not resolved.is_relative_to(export)
+                    or resolved.is_relative_to(BASE)):
+                parser.error('Unsafe standalone export destination: '+str(dest))
+            destinations.append((dest,content))
+        for dest,content in destinations:
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            temporary=None
+            try:
+                with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=dest.parent,delete=False) as file:
+                    temporary=Path(file.name)
+                    file.write(content)
+                temporary.replace(dest)
+            finally:
+                if temporary is not None:temporary.unlink(missing_ok=True)
         print(f'Exported {len(out)} standalone documents.');return 0
     stale=[]
     for path,content in out.items():
         if args.check:
-            if not path.is_file() or path.read_text()!=content:stale.append(str(path.relative_to(ROOT)))
-        else:path.parent.mkdir(parents=True,exist_ok=True);path.write_text(content)
+            if not path.is_file() or path.read_text(encoding='utf-8')!=content:stale.append(str(path.relative_to(ROOT)))
+        else:path.parent.mkdir(parents=True,exist_ok=True);path.write_text(content,encoding='utf-8')
     expected={p.relative_to(BASE/'generated').as_posix() for p in out}; actual={p.relative_to(BASE/'generated').as_posix() for p in (BASE/'generated').rglob('*') if p.is_file()}
     if args.check and actual!=expected:stale.append('unexpected or absent generated file set')
     if stale:print('FAIL stale workshop outputs: '+', '.join(stale));return 1
     print(('Checked' if args.check else 'Generated')+f' {len(out)} workshop outputs; {sum(1 for _ in records(data))} indexed prompts.');return 0
 
-if __name__=='__main__': raise SystemExit(main())
+if __name__=='__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    raise SystemExit(main())

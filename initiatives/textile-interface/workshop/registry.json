@@ -42,7 +42,7 @@
       "powerPreference": "default",
       "premultipliedAlpha": true,
       "maxDpr": 1.75,
-      "shadowType": "PCFSoftShadowMap",
+      "shadowType": "PCFShadowMap",
       "shadowMapSizePx": 1024,
       "bloom": false,
       "chromaticAberration": false,
@@ -733,7 +733,7 @@
         ],
         "displacementScaleMm": 0.12,
         "displacementBiasMm": 0.0,
-        "alphaMode": "OPAQUE",
+        "alphaMode": "MASK",
         "alphaCutoff": 0.5,
         "opacity": 1.0,
         "transmission": 0.0,
@@ -747,9 +747,10 @@
       },
       "textureContract": {
         "tileSizeMm": [
-          32.55,
-          32.55
+          31.0,
+          31.0
         ],
+        "repeatCells": [2, 2],
         "masterResolutionPx": 2048,
         "runtimeResolutionT1Px": 1024,
         "runtimeResolutionT2Px": 2048,
@@ -2329,9 +2330,10 @@
       },
       "textureContract": {
         "tileSizeMm": [
-          32.12,
-          32.12
+          31.68,
+          31.68
         ],
+        "repeatCells": [2, 2],
         "masterResolutionPx": 2048,
         "runtimeResolutionT1Px": 1024,
         "runtimeResolutionT2Px": 2048,
@@ -2528,9 +2530,10 @@
       },
       "textureContract": {
         "tileSizeMm": [
-          31.9,
-          31.9
+          32.12,
+          32.12
         ],
+        "repeatCells": [2, 2],
         "masterResolutionPx": 2048,
         "runtimeResolutionT1Px": 1024,
         "runtimeResolutionT2Px": 2048,
@@ -3513,9 +3516,10 @@
       },
       "textureContract": {
         "tileSizeMm": [
-          31.96,
-          31.96
+          32.64,
+          32.64
         ],
+        "repeatCells": [2, 2],
         "masterResolutionPx": 2048,
         "runtimeResolutionT1Px": 1024,
         "runtimeResolutionT2Px": 2048,
@@ -8674,13 +8678,13 @@
       },
       "semantics": {
         "element": "p role=status",
-        "type": "button",
+        "type": "status",
         "label": "Preview only",
         "action": "display actual operation status",
         "targetId": "preview-status",
         "keyboard": [],
-        "tapAlternative": "same labeled control",
-        "focusRestoration": "return to invoker after dismissal",
+        "tapAlternative": "not applicable; status message is not interactive",
+        "focusRestoration": "preserve focus on the form control",
         "liveRegion": "polite status only",
         "selectionAttribute": "none"
       },
@@ -8692,7 +8696,10 @@
           "not-applicable"
         ],
         "operation": [
-          "idle"
+          "idle",
+          "loading",
+          "success",
+          "error"
         ],
         "disabled": false,
         "initial": {
@@ -8705,7 +8712,7 @@
         "loadingCopy": "Checking your preview…",
         "successCopy": "Preview complete. Nothing sent.",
         "errorCopy": "Check the form fields.",
-        "disabledRule": "native disabled for unavailable actions; reason in adjacent text"
+        "disabledRule": "not applicable; this status text does not perform an action"
       },
       "motion": {
         "pressTravelPx": 1.5,
@@ -8742,7 +8749,7 @@
       "intent": "Make the next action legible while material construction reinforces its state.",
       "acceptance": [
         "Label and purpose remain clear with decoration removed.",
-        "Keyboard and tap complete the same action.",
+        "Operation feedback is visible and announced without moving focus.",
         "State is not communicated by material or color alone.",
         "No layout shift from moving decoration."
       ],

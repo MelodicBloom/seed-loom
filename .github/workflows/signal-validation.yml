@@ -35,7 +35,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install schema validator
-        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0 PyYAML==6.0.3
 
       - name: Verify generated adapters are synchronized
         run: python scripts/generate_textile_adapters.py --check
