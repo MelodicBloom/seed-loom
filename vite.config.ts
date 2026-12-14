@@ -11,7 +11,7 @@ const REFERENCE_DIR = `${TEXTILE}/reference/thread-button`;
 const REFERENCE = `${REFERENCE_DIR}/index.html`;
 const ROUTE = 'lab/thread-button';
 // These source links also work on preview builds before #79 reaches main.
-const REVIEWED_SOURCE = 'https://github.com/MelodicBloom/seed-loom/blob/e753b5a6c434bcbf426673b25e86a954ca7af24d';
+const REVIEWED_SOURCE = 'https://github.com/MelodicBloom/seed-loom/blob/75f821bc5d8883cf244fe61085c29a3ef9a54171';
 const REWRITES: Array<[string, string]> = [
   ['href="../../generated/textile.css"', `href="/${ROUTE}/textile.css"`],
   ['href="./textile-material.css"', `href="/${ROUTE}/textile-material.css"`],

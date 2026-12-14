@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    uses: MelodicBloom/.github/.github/workflows/reusable-defensible-vertical-slice.yml@cb36898ef2a8c098e162ca6016d0890e12ec85d3
+    uses: MelodicBloom/.github/.github/workflows/reusable-defensible-vertical-slice.yml@88689ba1b0144caf8187c958d9057f7e52cba4d1
     with:
       node-version: "20"
       package-manager: npm
