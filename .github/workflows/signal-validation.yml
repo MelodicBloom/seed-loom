@@ -50,9 +50,11 @@ jobs:
         run: python scripts/generate_textile_workshop.py --check
 
       - name: Verify prompt graph, parameter sensitivity, and negative controls
+        id: workshop_verifier
         run: python scripts/verify_textile_workshop.py
 
       - name: Publish workshop contract evidence
+        if: ${{ !cancelled() && (steps.workshop_verifier.outcome == 'success' || steps.workshop_verifier.outcome == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: textile-workshop-contract-evidence

@@ -22,7 +22,7 @@ with patch.dict(sys.modules, {"generate_textile_workshop": workshop}):
 
 class AdapterTests(unittest.TestCase):
     def setUp(self):
-        self.tokens = json.loads(adapters.SOURCE.read_text())
+        self.tokens = json.loads(adapters.SOURCE.read_text(encoding="utf-8"))
 
     def test_motion_converts_duration_but_preserves_composite_easing(self):
         motion = self.tokens["motion"]["threadButton"]
@@ -64,8 +64,8 @@ class AdapterTests(unittest.TestCase):
 class WorkshopCompilerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.registry = json.loads(workshop.SOURCE.read_text())
-        cls.core = json.loads(workshop.CORE.read_text())
+        cls.registry = json.loads(workshop.SOURCE.read_text(encoding="utf-8"))
+        cls.core = json.loads(workshop.CORE.read_text(encoding="utf-8"))
 
     def test_material_options_separate_coverage_modes_and_convert_signed_mm(self):
         surface = copy.deepcopy(self.registry["surfaces"][0])
@@ -295,7 +295,7 @@ class WorkshopCompilerTests(unittest.TestCase):
 class WorkshopValidatorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.registry = json.loads(workshop.SOURCE.read_text())
+        cls.registry = json.loads(workshop.SOURCE.read_text(encoding="utf-8"))
 
     def test_normalized_fields_accept_endpoints_and_reject_non_numeric_or_nonfinite_values(self):
         for value in (0, 1, True, "0.5", float("nan"), float("inf"), -0.001, 1.001):

@@ -4419,8 +4419,8 @@
       "success",
       "error"
     ],
-    "occurrenceCount": 88,
-    "orderedValuesSha256": "fd8dc597f9f87fee57c29b750a14f74cea31a1055f6e3c62b61ceedac93301cb"
+    "occurrenceCount": 90,
+    "orderedValuesSha256": "fb7d4272d11de1f7ce8ff8b24bc1709e1dad5e4f89edb1b4d66537e8de5d72e9"
   },
   {
     "field": "components[].states.disabled",
@@ -6129,7 +6129,7 @@
   {
     "field": "assets[].parameters.twistTurnsPerMm",
     "type": "float",
-    "units": "millimeters",
+    "units": "turns per millimeter",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "prompt compiler, traceability validator, and named future implementation contract",
     "selectedExamples": [
@@ -7627,7 +7627,7 @@
   {
     "field": "methods[].selectedExample.turnsPerMm",
     "type": "float",
-    "units": "millimeters",
+    "units": "turns per millimeter",
     "valueAuthority": "API/standards constraint where cited; otherwise design-selected or status metadata",
     "consumer": "method prompt and design-to-code documentation; illustrative snippets, not shipped renderer functions",
     "selectedExamples": [

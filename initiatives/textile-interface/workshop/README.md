@@ -216,9 +216,10 @@ self-collision is claimed.
 
 ## Workflow and CI commands
 
-From the repository root:
+From the repository root (the workshop verifier uses the same pinned PyYAML as CI):
 
 ```bash
+python -m pip install jsonschema==4.23.0 PyYAML==6.0.3
 python scripts/generate_textile_adapters.py --check
 python scripts/verify_textile_adapter_mutation.py
 python scripts/validate_textile_interface.py

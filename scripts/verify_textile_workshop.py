@@ -20,7 +20,7 @@ def require(condition, message):
     """Fail closed without relying on Python assertions that -O can disable."""
     if not condition:raise ValueError(message)
 
-def validate(data):
+def validate(data, *, workflow=None):
     """Reject incomplete records, invalid ranges, fabricated status and bad links."""
     require(set(data)=={'global','lightPresets','sources','surfaces','components','scenes','assets','methods','rules','implementations','experiments','gaps','integration'},'unexpected root field set')
     require(data['global']['coordinates']['metersPerMm']==.001,'unit conversion must be explicit')
@@ -38,6 +38,20 @@ def validate(data):
                     f'{item["id"]}.{field}: {dep} must target {expected_category}')
         for src in item.get('sourceIds',['S00']):require(src in sources,f'unknown source {src}')
         require('implemented' not in item.get('status','') or item.get('status')=='implemented-unverified','unsupported implementation promotion')
+    presets=set(data['lightPresets'])
+    def light(value, path):
+        require(isinstance(value,str) and value in presets, f'{path}: unknown light preset {value!r}')
+    for scene in data['scenes']:
+        light(scene.get('lightPreset'),scene['id'])
+    by_id={i['id']:i for _,i in items}
+    light(by_id['A17']['parameters'].get('lightPreset'),'A17.parameters')
+    for cid, control, options, initial in (('C13','inspector','availableLightPresets','initialLightPreset'), ('C19','selection','options','initialValue')):
+        state=by_id[cid][control]
+        offered=state.get(options)
+        require(isinstance(offered,list) and bool(offered),f'{cid}: empty light preset options')
+        for option in offered: light(option,cid)
+        light(state.get(initial),cid)
+        require(state[initial] in offered,f'{cid}: initial light preset not offered')
     normalized=['roughness','metalness','specularIntensity','sheen','sheenRoughness','anisotropy','alphaCutoff','opacity','transmission','clearcoat','clearcoatRoughness','iridescence']
     for s in data['surfaces']:
         require(s['topology'] in ['woven','woven-coated','ribbed-woven','knitted','openwork','pile','quilted','thread','felt','solid'],'unknown topology')
@@ -77,7 +91,9 @@ def validate(data):
     require(data['integration']['coreSemanticId'] in (ROOT/data['integration']['coreReference']).read_text(encoding='utf-8'),'Core semantic anchor absent')
     for key in ['coreTokenAuthority','coreCompiler','suiteCompiler','suiteValidator','browserVerifier','ciWorkflow']:
         require((ROOT/data['integration'][key]).is_file(),'missing executable integration '+key)
-    validate_workflow((ROOT/data['integration']['ciWorkflow']).read_text(encoding='utf-8'))
+    if workflow is None:
+        workflow=(ROOT/data['integration']['ciWorkflow']).read_text(encoding='utf-8')
+    validate_workflow(workflow)
     return len(items)
 
 def validate_workflow(workflow):
@@ -107,10 +123,12 @@ def write_receipt(path,report):
     finally:
         if temporary is not None:temporary.unlink(missing_ok=True)
 
-def rejects(candidate):
-    """A negative control succeeds only when the validator rejects it."""
-    try:validate(candidate)
-    except (ValueError,KeyError,TypeError):return True
+def rejects(candidate, workflow, expected):
+    """Only the intended validation error satisfies the negative control."""
+    try:validate(candidate, workflow=workflow)
+    except ValueError as exc:
+        require(expected in str(exc),f'Expected {expected!r}, got {exc!s}')
+        return True
     return False
 
 def main():
@@ -125,7 +143,8 @@ def main():
     inputs={p:p.read_bytes() for p in [SOURCE,CORE,Path(__file__),ROOT/'scripts/generate_textile_workshop.py']}
     data=json.loads(inputs[SOURCE].decode('utf-8'));core=json.loads(inputs[CORE].decode('utf-8'))
     ci=ROOT/data['integration']['ciWorkflow'];inputs[ci]=ci.read_bytes()
-    count=validate(data);record('complete typed registry',count==sum(len(data[g]) for g in GROUPS))
+    workflow=inputs[ci].decode('utf-8')
+    count=validate(data, workflow=workflow);record('complete typed registry',count==sum(len(data[g]) for g in GROUPS))
     expected=compile_outputs(data,core)
     record('all generated outputs synchronized',all(p.is_file() and p.read_text(encoding='utf-8')==s for p,s in expected.items()))
     record('compiler deterministic',expected==compile_outputs(data,core))
@@ -134,17 +153,22 @@ def main():
     for name in ['prompts/surfaces.md','field-dictionary.json','material-options.json']:
         p=BASE/'generated'/name;record('denim mutation reaches '+name,expected[p]!=mutated[p])
     bad=copy.deepcopy(data);bad['components'][0]['materialIds']=['MISSING']
-    record('reject unknown graph edge',rejects(bad))
+    record('reject unknown graph edge',rejects(bad,workflow,'unknown dependency'))
     bad=copy.deepcopy(data);bad['surfaces'][0]['pbr']['roughness']=1.2
-    record('reject material range violation',rejects(bad))
+    record('reject material range violation',rejects(bad,workflow,'outside 0..1'))
     bad=copy.deepcopy(data);bad['assets'][0]['receipt']['sha256']='a'*64
-    record('reject fabricated planned-asset receipt',rejects(bad))
+    record('reject fabricated planned-asset receipt',rejects(bad,workflow,'planned asset must not invent a hash'))
     bad=copy.deepcopy(data);bad['experiments'][0]['status']='pass'
-    record('reject unexecuted experiment promotion',rejects(bad))
+    record('reject unexecuted experiment promotion',rejects(bad,workflow,'trial outcome requires separate execution evidence'))
     bad=copy.deepcopy(data);del bad['surfaces'][0]['textureContract']['requiredMaps']['normal']
-    record('reject missing numeric map contract',rejects(bad))
+    record('reject missing numeric map contract',rejects(bad,workflow,'map contract incomplete'))
     bad=copy.deepcopy(data);bad['global']['coordinates']['metersPerMm']=1
-    record('reject mixed units',rejects(bad))
+    record('reject mixed units',rejects(bad,workflow,'unit conversion must be explicit'))
+    bad=copy.deepcopy(data);bad['scenes'][0]['lightPreset']='dusk-not-registered'
+    record('reject unknown light preset',rejects(bad,workflow,'unknown light preset'))
+    bad=copy.deepcopy(data)
+    next(c for c in bad['components'] if c['id']=='C19')['selection']['options']=['warm']
+    record('reject initial light preset not offered',rejects(bad,workflow,'initial light preset not offered'))
     index=json.loads((BASE/'generated/prompt-index.json').read_text(encoding='utf-8'))
     trace=json.loads((BASE/'generated/traceability.json').read_text(encoding='utf-8'))
     record('one prompt and trace node per specification',len(index)==count==len(trace['nodes']))

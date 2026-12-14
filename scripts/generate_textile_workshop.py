@@ -61,7 +61,7 @@ def field_meaning(path):
     if end in ['normalScaleXY','flatteningZ','openAreaRatio','fuzzCoverageRatio','maxDpr','exposure','canvasAspectRatio','bodyLineHeight','labelLineHeight','opacity','runtimeGain','safeInsetRatio']:
         units='dimensionless factor'
     if end in ['fiberDiameterMicrometers']:units='micrometers'
-    if end=='plyTwistTurnsPerMm':units='turns per millimeter'
+    if end in {'plyTwistTurnsPerMm','twistTurnsPerMm','turnsPerMm'}:units='turns per millimeter'
     if end in ['minimum','maximum','initialValue']:units='declared progress unit or selection value; see owning record'
     if end in ['bitDepth']:units='bits per channel'
     if end in ['viewBox']:units='SVG user units'
@@ -191,8 +191,8 @@ def main():
     parser=argparse.ArgumentParser(); mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--check',action='store_true');mode.add_argument('--prompt');mode.add_argument('--export-directory',type=Path)
     args=parser.parse_args()
-    data=json.loads(SOURCE.read_text(encoding='utf-8')); core=json.loads(CORE.read_text(encoding='utf-8')); out=compile_outputs(data,core,standalone=bool(args.prompt or args.export_directory))
-    if args.prompt:
+    data=json.loads(SOURCE.read_text(encoding='utf-8')); core=json.loads(CORE.read_text(encoding='utf-8')); out=compile_outputs(data,core,standalone=args.prompt is not None or args.export_directory is not None)
+    if args.prompt is not None:
         ident=args.prompt.upper();ident=ident if ident.startswith('P-') else 'P-'+ident
         row=next((r for r in json.loads(out[BASE/'generated/prompt-index.json']) if r['promptId']==ident),None)
         if not row:parser.error('Unknown prompt ID '+ident)

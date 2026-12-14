@@ -4073,7 +4073,9 @@ For a self-contained copy with all dependency values, run the standaloneCommand 
         "not-applicable"
       ],
       "operation": [
-        "idle"
+        "idle",
+        "loading",
+        "error"
       ],
       "disabled": false,
       "initial": {

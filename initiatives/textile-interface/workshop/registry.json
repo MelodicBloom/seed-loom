@@ -9550,7 +9550,9 @@
           "not-applicable"
         ],
         "operation": [
-          "idle"
+          "idle",
+          "loading",
+          "error"
         ],
         "disabled": false,
         "initial": {
