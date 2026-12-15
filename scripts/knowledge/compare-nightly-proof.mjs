@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import { compareProofPartitions } from './nightly-proof-checks.mjs';
-const [a,b] = process.argv.slice(2).map(file=>JSON.parse(fs.readFileSync(file,'utf8')));
+import { compareProofPartitions, validateProofReceipt } from './nightly-proof-checks.mjs';
+const args = process.argv.slice(2);
+if (args.length!==2) throw new Error('Expected exactly two V2 receipt files');
+const [a,b] = args.map(file=>validateProofReceipt(JSON.parse(fs.readFileSync(file,'utf8'))));
 if (!a?.partitions || !b?.partitions) throw new Error('Usage: node scripts/knowledge/compare-nightly-proof.mjs <receipt-v2.json> <receipt-v2.json>');
 const sameBundle = a.bundleSha256 === b.bundleSha256;
 const sameBaseline = a.provenance?.gitTree != null && a.provenance.gitTree === b.provenance?.gitTree;

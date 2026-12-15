@@ -63,3 +63,51 @@ export function compareProofPartitions(a, b) {
     return [kind, {equal:differences.length===0, differences}];
   }));
 }
+
+export function assertExpectedIngestFailure(result, expected) {
+  if (result?.error || result?.signal || result?.status !== 1) {
+    throw new Error('ingest child must exit normally with status 1');
+  }
+  const prefix='NIGHTLY_INGEST_FAILURE ';
+  const lines=String(result.stderr??'').split(/\r?\n/).filter(line=>line.startsWith(prefix));
+  if (lines.length!==1) throw new Error('expected one structured nightly ingest failure');
+  let actual;
+  try { actual=JSON.parse(lines[0].slice(prefix.length)); }
+  catch { throw new Error('invalid structured nightly ingest failure'); }
+  if (JSON.stringify(normalizeProofRecord(actual)) !== JSON.stringify(normalizeProofRecord(expected))) {
+    throw new Error('unexpected nightly ingest failure: '+JSON.stringify(actual));
+  }
+}
+
+const validSha=value=>typeof value==='string' && /^[a-f0-9]{64}$/.test(value);
+const canonicalPath=/^knowledge\/(sources|entities|observations|patterns|relationships|opportunities|strategies|experiments|runs)\//;
+const generatedPath=/^(knowledge\/(receipts|projections|candidates|quarantine)\/|tools\/graph-workbench\/)/;
+
+export function validateProofReceipt(receipt) {
+  const fail=why=>{throw new Error('invalid V2 nightly proof receipt: '+why);};
+  if (!receipt || receipt.receiptVersion!==2 || receipt.status!=='passed' || receipt.issue!==24 ||
+      receipt.deterministic!==true || receipt.observations!==5 || receipt.candidateOnly!==true ||
+      receipt.genesis!=='deferred' || receipt.repositoryActionsExecuted!==false ||
+      receipt.graphWorkbench!=='all-five-observations-present' || receipt.malformedBundleAtomicity!=='passed' ||
+      receipt.lateReceiptRollback!=='passed') fail('missing or unsuccessful acceptance verdict');
+  if (!validSha(receipt.bundleSha256)) fail('invalid bundle SHA-256');
+  if (!Array.isArray(receipt.isolatedRunDigests) || receipt.isolatedRunDigests.length!==2 ||
+      !receipt.isolatedRunDigests.every(validSha) || receipt.isolatedRunDigests[0]!==receipt.isolatedRunDigests[1]) fail('invalid isolated-run digests');
+  const keys=Object.keys(receipt.partitions??{}).sort();
+  if (JSON.stringify(keys)!==JSON.stringify(['canonical','generated'])) fail('missing or unexpected partition');
+  const seen=new Set();
+  for (const kind of keys) {
+    const partition=receipt.partitions[kind];
+    if (!Array.isArray(partition?.files) || !partition.files.length || !validSha(partition.sha256)) fail('invalid '+kind+' partition');
+    for (const file of partition.files) {
+      if (!file || typeof file.path!=='string'|| !file.path.endsWith('.json') ||
+          file.path.split('/').some(s=>!s||s==='.'||s==='..') || /[\\\x00-\x1f]/.test(file.path) ||
+          !(kind==='canonical'?canonicalPath:generatedPath).test(file.path) || !validSha(file.sha256) ||
+          Object.keys(file).length!==2 || seen.has(file.path)) fail('invalid or duplicate '+kind+' path or hash');
+      seen.add(file.path);
+    }
+    const sorted=[...partition.files].sort((a,b)=>byCodePoint(a.path,b.path)).map(({path,sha256})=>({path,sha256}));
+    if (sha256(sorted)!==partition.sha256) fail(kind+' partition hash mismatch');
+  }
+  return receipt;
+}

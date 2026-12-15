@@ -81,3 +81,62 @@ test('partitions report exact path-level changes without claiming canonical drif
   assert.equal(removed.after,null);
   assert.deepEqual(a,summarizeProof([projection,canonical]));
 });
+
+test('negative ingest must fail for the intended stage, not crash or another path', async () => {
+  const {assertExpectedIngestFailure}=await import('./nightly-proof-checks.mjs');
+  const valid={code:'RECEIPT_EXISTS',stage:'receipt-write',path:'knowledge/receipts/a.json',attemptedWrites:8,rolledBack:8};
+  const reply=(marker,opts={})=>({status:1,signal:null,stderr:'NIGHTLY_INGEST_FAILURE '+JSON.stringify(marker),...opts});
+  assert.doesNotThrow(()=>assertExpectedIngestFailure(reply(valid),valid));
+  for(const got of [
+    reply(valid,{status:0}),reply(valid,{status:null,signal:'SIGTERM'}),reply(valid,{error:new Error('ENOENT')}),
+    reply({...valid,path:'knowledge/receipts/other.json'}),reply({...valid,stage:'validation'}),
+    reply({...valid,rolledBack:7}), reply(valid,{stderr:'Error: missing module EEXIST'}),
+    reply(valid,{stderr:'NIGHTLY_INGEST_FAILURE invalid'}),
+  ]) assert.throws(()=>assertExpectedIngestFailure(got,valid));
+});
+
+test('V2 comparator validation rejects false passes and corrupt partition manifests', async () => {
+  const {validateProofReceipt,summarizeProof}=await import('./nightly-proof-checks.mjs');
+  const sha='a'.repeat(64);
+  const valid={receiptVersion:2,status:'passed',issue:24,deterministic:true,observations:5,candidateOnly:true,genesis:'deferred',repositoryActionsExecuted:false,graphWorkbench:'all-five-observations-present',malformedBundleAtomicity:'passed',lateReceiptRollback:'passed',bundleSha256:sha,isolatedRunDigests:[sha,sha],partitions:summarizeProof([{path:'knowledge/observations/a.json',record:{a:1}},{path:'knowledge/receipts/b.json',record:{b:1}}])};
+  assert.equal(validateProofReceipt(valid),valid);
+  for (const edit of [
+    r=>{r.status='failed';},r=>{r.genesis='advanced';},r=>{delete r.bundleSha256;},
+    r=>{r.isolatedRunDigests[1]='b'.repeat(64);},r=>{delete r.partitions.generated;},
+    r=>{r.partitions.canonical.files=[];},r=>{r.partitions.generated.files[0].sha256='bad';},
+    r=>{r.partitions.generated.files[0].sha256='b'.repeat(64);},
+    r=>{r.partitions.generated.files.push({...r.partitions.generated.files[0]});},
+    r=>{r.partitions.generated.files[0].path='knowledge/receipts/../b.json';},
+    r=>{r.partitions.generated.files[0].path='knowledge/observations/a.json';},
+  ]){const bad=structuredClone(valid); edit(bad); assert.throws(()=>validateProofReceipt(bad),/invalid V2/);}
+});
+
+test('Workbench keeps legacy stage acknowledgements and rejects duplicate canonical IDs', async () => {
+  const {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,rmSync}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const {fileURLToPath}=await import('node:url');
+  const {spawnSync}=await import('node:child_process');
+  const root=mkdtempSync(join(tmpdir(),'seed-graph-dups-'));
+  const build=()=>spawnSync(process.execPath,[fileURLToPath(new URL('./build-workbench.mjs',import.meta.url))],{cwd:root,encoding:'utf8'});
+  const put=(dir,name,data)=>{mkdirSync(join(root,'knowledge',dir),{recursive:true});writeFileSync(join(root,'knowledge',dir,name),JSON.stringify(data));};
+  const output=join(root,'tools/graph-workbench/data.json');
+  try {
+    put('runs','acks.json',[{ackId:'ack:one',runId:run.id},{ackId:'ack:two',runId:run.id}]);
+    put('runs','run.json',{...run.record,type:'ResearchRun'});
+    put('receipts','collision.json',{type:'IngestReceipt',id:run.id,runId:run.id});
+    const good=build();
+    assert.equal(good.status,0,good.stderr);
+    const g=JSON.parse(readFileSync(output,'utf8'));
+    assert.equal(g.nodes.find(node=>node.id===run.id).type,'ResearchRun');
+    assert.equal(g.nodes.filter(node=>node.id.startsWith('ack:')).length,2);
+    assert.notEqual(g.nodes.find(node=>node.type==='IngestReceipt').id,run.id);
+    put('runs','duplicate.json',{...run.record,type:'ResearchRun'});
+    const original=readFileSync(output,'utf8');
+    const bad=build();
+    assert.equal(bad.status,1);
+    assert.match(bad.stderr,/duplicate canonical graph ID run:one/);
+    assert.equal(existsSync(output),true);
+    assert.equal(readFileSync(output,'utf8'),original);
+  }finally{rmSync(root,{force:true,recursive:true});}
+});
