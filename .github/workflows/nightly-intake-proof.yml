@@ -3,8 +3,11 @@ name: Nightly Intake Proof (Issue #24)
 on:
   pull_request:
     paths:
-      - 'knowledge/intake/nightly/**/nightly-run-bundle*.json'
+      - 'knowledge/intake/nightly/2026-10-01/nightly-run-bundle-2026-10-01.json'
       - 'scripts/knowledge/prove-nightly-ingest.mjs'
+      - 'scripts/knowledge/nightly-proof-checks.mjs'
+      - 'scripts/knowledge/compare-nightly-proof.mjs'
+      - 'scripts/knowledge/nightly-proof-checks.test.mjs'
       - 'scripts/knowledge/ingest-nightly-run.mjs'
       - 'scripts/knowledge/normalize-nightly-bundle.mjs'
       - 'scripts/knowledge/run-controls.mjs'
@@ -36,13 +39,18 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: '20.20.2'
           cache: npm
 
       - name: Install repository dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
+      - name: Test proof verifier
+        run: node --test scripts/knowledge/nightly-proof-checks.test.mjs
+
       - name: Prove one real reviewed NightlyRunBundle twice
+        env:
+          PROOF_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
         run: npm run knowledge:prove-nightly -- --out=nightly-intake-proof.json
 
       - name: Upload machine-readable proof receipt
