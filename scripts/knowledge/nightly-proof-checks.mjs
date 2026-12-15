@@ -91,6 +91,13 @@ export function validateProofReceipt(receipt) {
       receipt.graphWorkbench!=='all-five-observations-present' || receipt.malformedBundleAtomicity!=='passed' ||
       receipt.lateReceiptRollback!=='passed') fail('missing or unsuccessful acceptance verdict');
   if (!validSha(receipt.bundleSha256)) fail('invalid bundle SHA-256');
+  const provenance=receipt.provenance;
+  const validGitObject=value=>typeof value==='string' && /^[a-f0-9]{40}$/.test(value);
+  if (!provenance || !validGitObject(provenance.gitTree) || !validGitObject(provenance.gitCommit) ||
+      !validSha(provenance.proofInputsSha256) || provenance.proofInputsGitEnumerated!==true) {
+    fail('invalid or unverified Git provenance');
+  }
+
   if (!Array.isArray(receipt.isolatedRunDigests) || receipt.isolatedRunDigests.length!==2 ||
       !receipt.isolatedRunDigests.every(validSha) || receipt.isolatedRunDigests[0]!==receipt.isolatedRunDigests[1]) fail('invalid isolated-run digests');
   const keys=Object.keys(receipt.partitions??{}).sort();

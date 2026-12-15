@@ -98,10 +98,14 @@ test('negative ingest must fail for the intended stage, not crash or another pat
 test('V2 comparator validation rejects false passes and corrupt partition manifests', async () => {
   const {validateProofReceipt,summarizeProof}=await import('./nightly-proof-checks.mjs');
   const sha='a'.repeat(64);
-  const valid={receiptVersion:2,status:'passed',issue:24,deterministic:true,observations:5,candidateOnly:true,genesis:'deferred',repositoryActionsExecuted:false,graphWorkbench:'all-five-observations-present',malformedBundleAtomicity:'passed',lateReceiptRollback:'passed',bundleSha256:sha,isolatedRunDigests:[sha,sha],partitions:summarizeProof([{path:'knowledge/observations/a.json',record:{a:1}},{path:'knowledge/receipts/b.json',record:{b:1}}])};
+  const valid={receiptVersion:2,status:'passed',issue:24,deterministic:true,observations:5,candidateOnly:true,genesis:'deferred',repositoryActionsExecuted:false,graphWorkbench:'all-five-observations-present',malformedBundleAtomicity:'passed',lateReceiptRollback:'passed',bundleSha256:sha,provenance:{gitCommit:'a'.repeat(40),gitTree:'b'.repeat(40),proofInputsSha256:sha,proofInputsGitEnumerated:true},isolatedRunDigests:[sha,sha],partitions:summarizeProof([{path:'knowledge/observations/a.json',record:{a:1}},{path:'knowledge/receipts/b.json',record:{b:1}}])};
   assert.equal(validateProofReceipt(valid),valid);
   for (const edit of [
     r=>{r.status='failed';},r=>{r.genesis='advanced';},r=>{delete r.bundleSha256;},
+    r=>{delete r.provenance;},r=>{r.provenance.gitTree='placeholder';},
+    r=>{delete r.provenance.gitCommit;},r=>{r.provenance.proofInputsSha256='placeholder';},
+    r=>{delete r.provenance.proofInputsGitEnumerated;},r=>{r.provenance.proofInputsGitEnumerated=false;},
+
     r=>{r.isolatedRunDigests[1]='b'.repeat(64);},r=>{delete r.partitions.generated;},
     r=>{r.partitions.canonical.files=[];},r=>{r.partitions.generated.files[0].sha256='bad';},
     r=>{r.partitions.generated.files[0].sha256='b'.repeat(64);},
