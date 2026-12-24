@@ -1,0 +1,30 @@
+{
+  "event_id": "evt_27ad27c7e83b4f7d",
+  "schema_version": "v1",
+  "event_type": "asset.discovered",
+  "occurred_at": "2026-12-24T12:57:20.806033Z",
+  "asset": {
+    "provider": "github",
+    "owner": "qt314wink",
+    "repo": "seed-loom",
+    "commit_sha": "2026-12-23T12:52:57Z",
+    "ref": "main"
+  },
+  "actor": {
+    "type": "workflow",
+    "id": "collect_repo_provenance"
+  },
+  "confidence": "supported",
+  "claims": {
+    "github_repo_id": 1295858033,
+    "github_node_id": "R_kgDOTT05cQ",
+    "language": "JavaScript",
+    "archived": false,
+    "private": false,
+    "fork": false,
+    "description": "Evidence-led visual research tooling: interpretation, tokens, code, schemas and provenance with human-review gates. Public specimen shell, not every pipeline outcome.",
+    "pushed_at": "2026-12-23T12:52:57Z",
+    "created_at": "2026-07-09T23:18:08Z",
+    "open_issues_count": 32
+  }
+}
