@@ -19,7 +19,10 @@ const schemaDir = path.join(root, 'knowledge', 'schema');
 const rawBundle = JSON.parse(fs.readFileSync(path.resolve(inputArg), 'utf8'));
 const bundle = normalizeNightlyBundle(rawBundle);
 
-if (bundle.observations.length !== 5) throw new Error('nightly bundle must contain exactly five observations');
+if (bundle.observations.length !== 5) {
+  console.error('NIGHTLY_INGEST_FAILURE '+JSON.stringify({code:'OBSERVATION_COUNT',stage:'validation',observed:bundle.observations.length}));
+  throw new Error('nightly bundle must contain exactly five observations');
+}
 if (bundle.run.type !== 'ResearchRun') throw new Error('invalid run type');
 if (bundle.run.ingestionMode !== 'delivered') throw new Error('nightly automation ingest requires ingestionMode=delivered');
 if (bundle.observations.some((observation) => observation.approvalState !== 'candidate')) {
@@ -116,6 +119,7 @@ if (dryRun) {
 const written = [];
 const receiptTarget = targetFor('receipts', `${bundle.run.runId}-ingest`);
 let receiptCreated = false;
+let receiptWriteAttempted = false;
 try {
   for (const { target, record } of planned) {
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -136,11 +140,15 @@ try {
     receipt.sha256[path.relative(root, file)] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
   }
   fs.mkdirSync(path.dirname(receiptTarget), { recursive: true });
+  receiptWriteAttempted = true;
   fs.writeFileSync(receiptTarget, `${JSON.stringify(receipt, null, 2)}\n`, { flag: 'wx' });
   receiptCreated = true;
 } catch (error) {
   for (const target of written.reverse()) fs.rmSync(target, { force: true });
   if (receiptCreated) fs.rmSync(receiptTarget, { force: true });
+  if (receiptWriteAttempted && error.code === 'EEXIST' && error.path === receiptTarget) {
+    console.error('NIGHTLY_INGEST_FAILURE '+JSON.stringify({code:'RECEIPT_EXISTS',stage:'receipt-write',path:path.relative(root,receiptTarget).replaceAll('\\','/'),attemptedWrites:written.length,rolledBack:written.length}));
+  }
   throw error;
 }
 console.log(JSON.stringify(JSON.parse(fs.readFileSync(receiptTarget, 'utf8')), null, 2));
